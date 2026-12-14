@@ -142,7 +142,7 @@ def build(root):
 
     sp = K.Part('Loose_Splitter')
     sp.box((0, 0.13, 2.27), (1.70, 0.03, 0.26), 'Carbon')
-    obs.append(K.to_object(sp, root))
+    obs.append(K.to_object(sp, root, max_edge=0.2))
     for name, side in (('Loose_CanardL', 1), ('Loose_CanardR', -1)):
         c = K.Part(name)
         c.box((side * 0.86, 0.33, 2.17), (0.16, 0.02, 0.14), 'Carbon')
@@ -160,7 +160,7 @@ def build(root):
     wing.box((0, 1.19, -2.22), (1.76, 0.025, 0.12), 'Carbon')                     # flap
     for x in (-0.89, 0.89):
         wing.box((x, 1.13, -2.12), (0.02, 0.20, 0.40), 'Carbon')                  # endplates
-    obs.append(K.to_object(wing, root))
+    obs.append(K.to_object(wing, root, max_edge=0.2))
 
     wheels = {}
     for name, (x, z, r, tw) in {'Wheel_FL': (TRACK_F, AXLE_F, RF, TWF), 'Wheel_FR': (-TRACK_F, AXLE_F, RF, TWF),
