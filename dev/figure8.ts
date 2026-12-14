@@ -11,7 +11,7 @@ import { createFigure8Venue, type Figure8Venue } from '../src/arena/figure8/venu
 
  URL params: q=low|high, seed=N, view=<name>, ex=0..1, panel=0, env=sky (environment from the venue sky
  instead of makeStadiumEnvironment), shots=1 (keeps the drawing buffer).
- Console: f8.shot('name', 'view') renders one frame and POSTs it to /__shot (lands in game/.shots/name.png).
+ Console: f8.shot('name', 'view') renders one frame and POSTs it to /__shot (lands in .shots/name.png).
 */
 
 const params = new URLSearchParams(location.search);

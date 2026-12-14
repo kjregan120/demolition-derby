@@ -7,19 +7,10 @@ renders/
 blend/
 
 # game build output and local state
-game/node_modules/
-game/dist/
-game/dist-pages/
-game/.shots/
-game/.vercel/
-game/.env*
-
-# password hashes for the private Vercel deployment (npm run user -- add <name> creates this file)
-game/api/_lib/users.ts
-
-# sign-in pages for the private Vercel deployment (they carry contact details)
-game/public/privacy.html
-game/public/terms.html
+node_modules/
+dist/
+dist-pages/
+.shots/
 
 # Python bytecode from the Blender build scripts
 __pycache__/

@@ -2,10 +2,10 @@
 
 The original car models were not open source and were removed; our own are being built (see below).
 A car without a model falls back to the placeholder built in code
-(`placeholderTemplate()` in `game/src/car/carAsset.ts`).
+(`placeholderTemplate()` in `src/car/carAsset.ts`).
 
-A car is one `game/public/models/cars/<id>.glb` per id in `game/src/car/specs.ts`, plus an entry in
-`game/public/models/cars/cars.json` (`[{ "id": ..., "file": "<id>.glb", ... }]`). A car that is missing
+A car is one `public/models/cars/<id>.glb` per id in `src/car/specs.ts`, plus an entry in
+`public/models/cars/cars.json` (`[{ "id": ..., "file": "<id>.glb", ... }]`). A car that is missing
 from `cars.json`, or whose GLB fails to load, uses the placeholder. Put a `LICENSE.md` in that folder that
 says who owns the models and under what terms.
 
@@ -19,7 +19,7 @@ scripts/blender.sh -b --python scripts/build_car.py -- rally             # build
 scripts/blender.sh -b --python scripts/build_car.py -- rally --preview   # plus renders/rally-*.png
 ```
 
-That writes `game/public/models/cars/<id>.glb`, updates `cars.json`, and saves `blend/car-<id>.blend` to
+That writes `public/models/cars/<id>.glb`, updates `cars.json`, and saves `blend/car-<id>.blend` to
 open in Blender (`blend/` and `renders/` are gitignored). Change the script and rebuild rather than editing
 the GLB by hand. Designs are written in game space: x = the car's left, y = up, z = forward.
 
@@ -58,6 +58,6 @@ an empty called `Car_<id>`.
 
 ## Liveries
 
-Colours are not baked into the model. Each car has a default livery in `game/src/car/specs.ts` (paint,
+Colours are not baked into the model. Each car has a default livery in `src/car/specs.ts` (paint,
 neon accent, stripe style), and the garage lets the player change all three per car. AI cars get random
 liveries.

@@ -282,7 +282,7 @@ export async function loadCarTemplates(onProgress?: (done: number, total: number
   const out = new Map<string, CarTemplate>();
   let manifest: ManifestEntry[] = [];
   try {
-    // relative to the site's base path (the root on Vercel, /<repo>/ on GitHub Pages)
+    // relative to the site's base path (the root on most hosts, /<repo>/ on GitHub Pages)
     const res = await fetch(`${import.meta.env.BASE_URL}models/cars/cars.json`, { cache: 'no-cache' });
     if (res.ok) manifest = await res.json();
   } catch {

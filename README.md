@@ -6,7 +6,7 @@ radiators steam, smoke and burn.
 
 > **Status: 3 of 5 cars built (rally truck, hypercar, wedge).** The original car models were not open source and have
 > been removed. Cars not built yet use the built-in placeholder
-> (`placeholderTemplate()` in `game/src/car/carAsset.ts`). New cars go in `game/public/models/cars/`
+> (`placeholderTemplate()` in `src/car/carAsset.ts`). New cars go in `public/models/cars/`
 > and must follow [`ASSETS.md`](ASSETS.md).
 
 ## Origin
@@ -20,10 +20,10 @@ original research and design.
 
 ```bash
 git clone <this repo>
-cd demolition-derby/game && npm install && npm run dev
+cd demolition-derby && npm install && npm run dev
 ```
 
-Then open http://127.0.0.1:5190. `npm run build` makes a static build in `game/dist/`;
+Then open http://127.0.0.1:5190. `npm run build` makes a static build in `dist/`;
 `npm run build:pages` builds the GitHub Pages version (served from `/demolition-derby/`), and
 `npm run publish:pages` builds it and pushes it to the `gh-pages` branch, which the site serves.
 
@@ -74,14 +74,15 @@ clock says whether it's on. The sound pauses while the tab is hidden.
 
 | Path | What |
 |---|---|
-| `game/` | The game (Vite + TypeScript + Three.js r186 + Rapier 0.20 physics + Web Audio). |
-| `game/public/models/cars/` | The built cars (`<id>.glb`) and `cars.json`. |
+| `index.html`, `src/`, `public/`, `dev/` | The game (Vite + TypeScript + Three.js r186 + Rapier 0.20 physics + Web Audio), at the repo root so static hosts that build Vite projects (such as ZeroSparse) find it. `dev/` holds dev-only test pages. |
+| `public/models/cars/` | The built cars (`<id>.glb`) and `cars.json`. |
 | `BRIEF.md` | Research on the original game and the design of this one. |
 | `ASSETS.md` | What the game expects from a car model. |
 | `scripts/build_car.py`, `scripts/carkit.py`, `scripts/cars/` | The car build: one design script per car, run in Blender (see `ASSETS.md`). |
 | `scripts/blender.sh` | Runs Blender 5.2 in the background for car build scripts. |
+| `scripts/pages.mjs`, `scripts/publish-pages.mjs` | GitHub Pages build and publish (`npm run publish:pages`). |
 
-## Code map (`game/src`)
+## Code map (`src`)
 
 | Folder | What |
 |---|---|
@@ -102,14 +103,6 @@ clock says whether it's on. The sound pauses while the tab is hidden.
 | `fx/` | Particles (sparks, smoke, fire, steam, dust, glass), skid marks, debris. |
 | `ui/` | HUD and menus. |
 | `dev/testkit.ts` | Dev-only helpers on `window.__ddt`: crash tests (`__ddt.duel('rally'); __ddt.headOn(12)`), headless races (`await __ddt.race(); __ddt.sim(60)`), frames (`__ddt.shot('name')`). |
-
-## Private deployment (optional)
-
-`game/api/` and `game/middleware.ts` put the same game behind a sign-in on Vercel: Google sign-in for an
-allowlist of domains, plus username/password accounts (no sign-up). Accounts are managed with
-`npm run user -- add|remove|list <name>`, which keeps scrypt hashes in `game/api/_lib/users.ts`; that file
-isn't in this repository. Environment: `GOOGLE_CLIENT_ID`, `SESSION_SECRET` (32+ random characters), and
-optionally `ALLOWED_DOMAINS` and `ALLOWED_EMAILS`.
 
 ## Networking (next step)
 

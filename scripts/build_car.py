@@ -3,7 +3,7 @@
   scripts/blender.sh -b --python scripts/build_car.py -- rally            # build one car
   scripts/blender.sh -b --python scripts/build_car.py -- rally --preview  # also render previews
 
-Writes game/public/models/cars/<id>.glb, updates cars.json there, saves blend/car-<id>.blend and, with
+Writes public/models/cars/<id>.glb, updates cars.json there, saves blend/car-<id>.blend and, with
 --preview, renders/<id>-*.png (blend/ and renders/ are gitignored).
 """
 import importlib
@@ -30,7 +30,7 @@ def main():
         K.reset()
         root = K.make_root(car_id)
         obs, wheels = design.build(root)
-        path, entry = K.export(car_id, root, os.path.join(REPO, 'game', 'public', 'models', 'cars'), wheels)
+        path, entry = K.export(car_id, root, os.path.join(REPO, 'public', 'models', 'cars'), wheels)
         os.makedirs(os.path.join(REPO, 'blend'), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(REPO, 'blend', f'car-{car_id}.blend'))
         print(f'[build_car] {car_id}: {path}')

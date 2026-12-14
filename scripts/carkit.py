@@ -307,8 +307,12 @@ def export(car_id, root, out_dir, wheels):
     manifest = []
     if os.path.exists(mpath):
         with open(mpath, encoding='utf-8') as f:
-            manifest = [e for e in json.load(f) if e.get('id') != car_id]
-    manifest.append(entry)
+            manifest = json.load(f)
+    ids = [e.get('id') for e in manifest]
+    if car_id in ids:
+        manifest[ids.index(car_id)] = entry  # keep the order, so a rebuild doesn't reshuffle the file
+    else:
+        manifest.append(entry)
     with open(mpath, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(manifest, f, indent=1)
         f.write('\n')

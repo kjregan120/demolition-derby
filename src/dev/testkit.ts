@@ -50,7 +50,7 @@ export function installTestkit(app: AppLike) {
       app.forcedInput = input ? prev : app.forcedInput;
     },
     /** Garage: show car i with the turntable frozen at `angleDeg` (null = spin). */
-    /** Save the current frame (canvas + HUD is not included) to game/.shots/<name>.png. */
+    /** Save the current frame (canvas + HUD is not included) to .shots/<name>.png. */
     async shot(name = 'shot') {
       const tick = (app as unknown as { tick(t: number): void }).tick.bind(app);
       if (!clock) clock = performance.now();
