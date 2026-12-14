@@ -9,7 +9,6 @@ blend/
 # game build output and local state
 node_modules/
 dist/
-dist-pages/
 .shots/
 
 # Python bytecode from the Blender build scripts
