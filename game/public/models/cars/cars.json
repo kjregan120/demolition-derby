@@ -1,0 +1,42 @@
+[
+ {
+  "id": "rally",
+  "file": "rally.glb",
+  "length": 4.515,
+  "width": 2.11,
+  "height": 2.15,
+  "wheelbase": 3.0,
+  "trackFront": 1.72,
+  "trackRear": 1.72,
+  "wheelRadiusFront": 0.47,
+  "wheelRadiusRear": 0.47,
+  "triangles": 22828,
+  "parts": [
+   "Body",
+   "Glass_Front",
+   "Glass_L1",
+   "Glass_L2",
+   "Glass_R1",
+   "Glass_R2",
+   "Glass_Rear",
+   "Light_F1",
+   "Light_F2",
+   "Light_F3",
+   "Light_F4",
+   "Light_R1",
+   "Light_R2",
+   "Loose_BullBar",
+   "Loose_MirrorL",
+   "Loose_MirrorR",
+   "Loose_MudflapL",
+   "Loose_MudflapR",
+   "Loose_RoofRack",
+   "Loose_Snorkel",
+   "Loose_Spare",
+   "Wheel_FL",
+   "Wheel_FR",
+   "Wheel_RL",
+   "Wheel_RR"
+  ]
+ }
+]

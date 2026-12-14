@@ -20,3 +20,6 @@ game/api/_lib/users.ts
 # sign-in pages for the private Vercel deployment (they carry contact details)
 game/public/privacy.html
 game/public/terms.html
+
+# Python bytecode from the Blender build scripts
+__pycache__/

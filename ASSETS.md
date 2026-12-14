@@ -1,13 +1,32 @@
 # Car assets
 
-There are no car models in the repository yet: the original ones were not open source and were removed.
-Until new ones are added, every car falls back to the placeholder built in code
+The original car models were not open source and were removed; our own are being built (see below).
+A car without a model falls back to the placeholder built in code
 (`placeholderTemplate()` in `game/src/car/carAsset.ts`).
 
 A car is one `game/public/models/cars/<id>.glb` per id in `game/src/car/specs.ts`, plus an entry in
 `game/public/models/cars/cars.json` (`[{ "id": ..., "file": "<id>.glb", ... }]`). A car that is missing
 from `cars.json`, or whose GLB fails to load, uses the placeholder. Put a `LICENSE.md` in that folder that
 says who owns the models and under what terms.
+
+## Building the cars
+
+Each car is a Python design script, `scripts/cars/<id>.py`, built with the helpers in `scripts/carkit.py`
+(lofted body sections, tubes, boxes, revolved wheels, edge splitting for dents, glTF export):
+
+```bash
+scripts/blender.sh -b --python scripts/build_car.py -- rally             # build one car
+scripts/blender.sh -b --python scripts/build_car.py -- rally --preview   # plus renders/rally-*.png
+```
+
+That writes `game/public/models/cars/<id>.glb`, updates `cars.json`, and saves `blend/car-<id>.blend` to
+open in Blender (`blend/` and `renders/` are gitignored). Change the script and rebuild rather than editing
+the GLB by hand. Designs are written in game space: x = the car's left, y = up, z = forward.
+
+| Car | Status |
+|---|---|
+| `rally` | Built: desert truck, 22.8k triangles; tears off bull bar, snorkel, roof rack, spare, mirrors, mudflaps |
+| `hypercar`, `wedge`, `endurance`, `streamliner` | Placeholder |
 
 **Originality:** new cars must be our own designs. Don't base them on, trace or measure the removed
 models, or on real makes and models.

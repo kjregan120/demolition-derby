@@ -4,8 +4,8 @@ A demolition derby for the browser. Race a dusk figure 8 whose straights cross i
 last car running in the floodlit Bowl. Cars dent where they're hit, glass cracks, wings tear off, and
 radiators steam, smoke and burn.
 
-> **Status: no car models yet.** The original car models were not open source and have been removed.
-> Until our own cars are built, the game runs on the built-in placeholder cars
+> **Status: 1 of 5 cars built (the rally truck).** The original car models were not open source and have
+> been removed. Cars not built yet use the built-in placeholder
 > (`placeholderTemplate()` in `game/src/car/carAsset.ts`). New cars go in `game/public/models/cars/`
 > and must follow [`ASSETS.md`](ASSETS.md).
 
@@ -75,9 +75,10 @@ clock says whether it's on. The sound pauses while the tab is hidden.
 | Path | What |
 |---|---|
 | `game/` | The game (Vite + TypeScript + Three.js r186 + Rapier 0.20 physics + Web Audio). |
-| `game/public/models/cars/` | The cars (`<id>.glb`) and `cars.json`, once built. Empty for now. |
+| `game/public/models/cars/` | The built cars (`<id>.glb`) and `cars.json`. |
 | `BRIEF.md` | Research on the original game and the design of this one. |
 | `ASSETS.md` | What the game expects from a car model. |
+| `scripts/build_car.py`, `scripts/carkit.py`, `scripts/cars/` | The car build: one design script per car, run in Blender (see `ASSETS.md`). |
 | `scripts/blender.sh` | Runs Blender 5.2 in the background for car build scripts. |
 
 ## Code map (`game/src`)
