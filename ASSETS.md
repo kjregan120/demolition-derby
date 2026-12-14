@@ -1,13 +1,13 @@
 # Car assets
 
-The original car models were not open source and were removed; our own are being built (see below).
+The original car models were not open source and were removed. The cars here are new designs, built by
+the scripts below, and are MIT licensed like the rest of the repo (see [`LICENSE`](LICENSE)).
 A car without a model falls back to the placeholder built in code
 (`placeholderTemplate()` in `src/car/carAsset.ts`).
 
 A car is one `public/models/cars/<id>.glb` per id in `src/car/specs.ts`, plus an entry in
 `public/models/cars/cars.json` (`[{ "id": ..., "file": "<id>.glb", ... }]`). A car that is missing
-from `cars.json`, or whose GLB fails to load, uses the placeholder. Put a `LICENSE.md` in that folder that
-says who owns the models and under what terms.
+from `cars.json`, or whose GLB fails to load, uses the placeholder.
 
 ## Building the cars
 
@@ -86,4 +86,4 @@ the decals sit 4 mm above the body and dent with it.
 
 | Skin | Car | Decals |
 |---|---|---|
-| `zerosparse` | `endurance` | ZS mark and ZERO SPARSE word mark on the rear deck, zerosparse.com along both rear pods, the ZS mark on both front pods, ARCADE & CODING across the nose; navy paint with the Zero Sparse blue accent. The Zero Sparse name and logo are Zero Sparse's marks and are not covered by the game's license. |
+| `zerosparse` | `endurance` | ZS mark and ZERO SPARSE word mark on the rear deck, zerosparse.com along both rear pods, the ZS mark on both front pods, ARCADE & CODING across the nose; navy paint with the Zero Sparse blue accent. The Zero Sparse name and logo are trademarks of Zero Sparse: the MIT license covers the artwork files as copyright, but grants no right to use the marks to brand other products. |

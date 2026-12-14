@@ -121,5 +121,7 @@ velocities, zone damage) plus impact events, and clients to interpolate.
 
 ## License
 
-[MIT](LICENSE), for the game, the tooling and the documentation. The original copyright notice is kept as
-the license requires. Any car models added later are covered by the license file in their own folder.
+[MIT](LICENSE), for everything here: the game, the car models (`public/models/cars/`), the Blender build
+scripts, the tooling and the documentation. The original copyright notice is kept as the license requires.
+The Zero Sparse name and logo on the endurance car's sponsor skin are trademarks; the license does not
+grant their use to brand other products.
