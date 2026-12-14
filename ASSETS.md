@@ -29,7 +29,7 @@ the GLB by hand. Designs are written in game space: x = the car's left, y = up, 
 | `hypercar` | Built: low mid-engine car with teardrop canopy, side intakes with accent lines, 18k triangles; tears off splitter, canards, mirrors, rear wing |
 | `wedge` | Built: faceted wedge with kammback tail, flank crease, lift-off targa roof, 13.4k triangles; tears off targa roof, bumpers, ducktail, mirrors |
 | `endurance` | Built: open-cockpit prototype with tall fender pods, driver in a helmet behind a wraparound screen, rear wheel spats, stacked round lamps, 18.1k triangles (plus 5k for the Zero Sparse skin); tears off rear wing, roll hoop, spats, dive planes, mirrors |
-| `streamliner` | Placeholder |
+| `streamliner` | Built: flat-sided salt-flat record car with chisel nose, small faceted canopy over the rear axle, rear wheel spats and a chopped tail with twin parachute canisters, 12.7k triangles; tears off both chute canisters, both spats, the nose pitot probe |
 
 **Originality:** new cars must be our own designs. Don't base them on, trace or measure the removed
 models, or on real makes and models.

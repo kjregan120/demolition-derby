@@ -4,9 +4,9 @@ A demolition derby for the browser. Race a dusk figure 8 whose straights cross i
 last car running in the floodlit Bowl. Cars dent where they're hit, glass cracks, wings tear off, and
 radiators steam, smoke and burn.
 
-> **Status: 4 of 5 cars built (rally truck, hypercar, wedge, endurance).** The original car models were not open source and have
-> been removed. Cars not built yet use the built-in placeholder
-> (`placeholderTemplate()` in `src/car/carAsset.ts`). New cars go in `public/models/cars/`
+> **Status: all 5 cars built (rally truck, hypercar, wedge, endurance, streamliner).** The original car models were not
+> open source and have been removed; these are new designs. A car whose model fails to load falls back to the built-in
+> placeholder (`placeholderTemplate()` in `src/car/carAsset.ts`). New cars go in `public/models/cars/`
 > and must follow [`ASSETS.md`](ASSETS.md).
 
 ## Origin

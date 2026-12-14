@@ -152,5 +152,39 @@
    "Wheel_RL",
    "Wheel_RR"
   ]
+ },
+ {
+  "id": "streamliner",
+  "file": "streamliner.glb",
+  "length": 5.6,
+  "width": 1.834,
+  "height": 1.05,
+  "wheelbase": 3.1,
+  "trackFront": 1.4,
+  "trackRear": 1.44,
+  "wheelRadiusFront": 0.28,
+  "wheelRadiusRear": 0.32,
+  "triangles": 12737,
+  "parts": [
+   "Body",
+   "Glass_Front",
+   "Glass_L",
+   "Glass_R",
+   "Glow_1",
+   "Glow_2",
+   "Light_F1",
+   "Light_F2",
+   "Light_R1",
+   "Light_R2",
+   "Loose_ChuteL",
+   "Loose_ChuteR",
+   "Loose_Pitot",
+   "Loose_SpatL",
+   "Loose_SpatR",
+   "Wheel_FL",
+   "Wheel_FR",
+   "Wheel_RL",
+   "Wheel_RR"
+  ]
  }
 ]
