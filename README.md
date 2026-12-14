@@ -18,7 +18,13 @@ radiators steam, smoke and burn.
 | Flip the car over (in a race: back onto the track) | R | |
 | Horn · pause · mute · fps | H · Esc · M · F3 | |
 
-Sound starts on the first click or key press, since browsers block audio until then.
+**Phones and tablets** get on-screen controls: put your left thumb down anywhere on the left and slide
+to steer; GAS, BRAKE and HANDBRAKE sit on the right; CAM, LOOK BACK, FLIP and HORN along the bottom, and
+pause in the top corner. Play in landscape. On iPhone, "Add to Home Screen" from Safari's share menu runs
+the game full screen. Phones start on Low graphics and tablets on Medium, and the game steps the graphics
+down by itself if the frame rate stays under 40, until you pick a level in the pause menu.
+
+Sound starts on the first click, tap or key press, since browsers block audio until then.
 
 ## The game
 

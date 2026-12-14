@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { initPhysics, PHYS_DT } from './physics/world';
 import { Input } from './core/input';
+import { TouchControls, isPhone, isTouchDevice } from './core/touch';
 import { Renderer, addDuskLights, addStadiumLights, makeStadiumEnvironment } from './render/renderer';
 import { GameCamera } from './render/camera';
 import { loadCarTemplates, type CarTemplate } from './car/carAsset';
@@ -80,6 +81,10 @@ class App {
   private debugEl: HTMLElement;
   private debug = false;
   private hornOn = false;
+  private touch: TouchControls;
+  /** frame-rate watch for lowering graphics automatically */
+  private perf = { t: 0, n: 0, worst: 0, cooldown: 4 };
+  private toastEl: HTMLElement | null = null;
   /** test hook: orbit the camera around this car */
   inspect: { car: Car; radius: number; height: number; speed: number } | null = null;
   /** dev: a camera parked at a spot (testkit shots) */
@@ -90,24 +95,41 @@ class App {
   constructor() {
     const canvas = document.getElementById('game') as HTMLCanvasElement;
     this.renderer = new Renderer(canvas);
+    const touchDevice = isTouchDevice();
+    // phones and tablets start on lighter graphics, and the game may lower them further if frames drop
+    this.settings = { volume: 0.8, quality: isPhone() ? 'low' : touchDevice ? 'medium' : 'high', autoQuality: true };
     try {
       const s = JSON.parse(localStorage.getItem('dd.settings') ?? 'null');
       if (s) this.settings = { ...this.settings, ...s };
     } catch {
       /* ignore */
     }
+    if (touchDevice) this.renderer.maxPixels = isPhone() ? 1.6e6 : 2.6e6;
     this.renderer.setQuality(this.settings.quality);
     this.cam = new GameCamera(window.innerWidth / window.innerHeight);
     const ui = document.getElementById('ui')!;
     this.hud = new Hud(ui);
     this.hud.show(false);
+    this.touch = new TouchControls(ui);
+    this.touch.onAction = (a) => this.input.press(a);
+    this.touch.setActive(touchDevice);
+    this.touch.setVisible(false);
+    this.input.touch = this.touch;
+    this.hud.onAction = (a) => this.input.press(a);
     this.screens = new Screens(ui);
     this.debugEl = document.createElement('div');
     this.debugEl.style.cssText =
       'position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font:12px monospace;color:#9f9;background:rgba(0,0,0,.6);padding:4px 8px;display:none;white-space:pre';
     ui.appendChild(this.debugEl);
     window.addEventListener('resize', () => this.onResize());
-    this.input.onFirstGesture = () => void this.initAudio();
+    // iOS reports the new size a moment after the rotation finishes
+    window.addEventListener('orientationchange', () => setTimeout(() => this.onResize(), 250));
+    window.visualViewport?.addEventListener('resize', () => this.onResize());
+    this.input.onGesture = () => this.initAudio();
+    // a phone that sleeps or switches apps mid-match comes back to the pause menu, not a car driving itself
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.state === 'match' && this.match && !this.paused && this.touch.active) this.setPaused(true);
+    });
     (window as unknown as { __dd: unknown }).__dd = this;
   }
 
@@ -150,6 +172,7 @@ class App {
    * resumed synchronously in the gesture (Safari/iPad are strict about it), so nothing async comes first.
    */
   private initAudio() {
+    if (this.audio && this.audioState() === 'running') return;
     if (!this.audio) {
       const a = new DerbyAudio() as unknown as DerbyAudioLike;
       a.setMasterVolume(this.settings.volume);
@@ -158,6 +181,10 @@ class App {
       if (this.match) this.attachAudio(this.match);
     }
     void this.audio.init().then(() => this.updateSoundBadge());
+  }
+
+  private audioState(): string {
+    return (this.audio as unknown as { stats?: () => { state: string } } | null)?.stats?.().state ?? 'off';
   }
 
   /** Small corner badge: tells the player whether the browser is actually letting us make sound. */
@@ -174,13 +201,14 @@ class App {
       document.getElementById('ui')!.appendChild(b);
       this.soundBadge = b;
     }
-    const st = (this.audio as unknown as { stats?: () => { state: string } } | null)?.stats?.().state ?? 'off';
+    const st = this.audioState();
     const on = st === 'running' && !this.muted;
-    this.soundBadge.textContent = this.muted ? 'SOUND MUTED (M)' : on ? 'SOUND ON' : 'CLICK FOR SOUND';
+    const touch = this.touch.active;
+    this.soundBadge.textContent = this.muted ? (touch ? 'SOUND MUTED' : 'SOUND MUTED (M)') : on ? 'SOUND ON' : touch ? 'TAP FOR SOUND' : 'CLICK FOR SOUND';
     this.soundBadge.classList.toggle('on', on);
     const inMatch = this.state === 'match';
     this.soundBadge.classList.toggle('in-match', inMatch);
-    this.soundBadge.style.display = inMatch && on ? 'none' : '';
+    this.soundBadge.style.display = (inMatch || touch) && on ? 'none' : '';
   }
 
   private attachAudio(m: Match) {
@@ -252,6 +280,7 @@ class App {
     this.paused = false;
     this.overShownAt = -1;
     this.acc = 0;
+    this.perf.cooldown = 3;
     this.cam.mode = 0;
     this.cam.snap();
   }
@@ -409,6 +438,48 @@ class App {
     }
   }
 
+  /** A short message at the top of the screen. */
+  private toast(text: string) {
+    if (!this.toastEl) {
+      this.toastEl = document.createElement('div');
+      this.toastEl.className = 'toast';
+      document.getElementById('ui')!.appendChild(this.toastEl);
+    }
+    const t = this.toastEl;
+    t.textContent = text;
+    t.classList.remove('show');
+    void t.offsetWidth;
+    t.classList.add('show');
+  }
+
+  /**
+   * Lower the graphics one step when the frame rate stays low (only while the player hasn't picked a level
+   * themselves). Windows that contain a long stall (a tab switch, loading a match) don't count.
+   */
+  private watchPerf(dt: number, rawDt: number) {
+    const p = this.perf;
+    if (!this.settings.autoQuality || this.settings.quality === 'low' || this.paused || document.hidden) {
+      p.t = p.n = p.worst = 0;
+      return;
+    }
+    if (p.cooldown > 0) {
+      p.cooldown -= dt;
+      return;
+    }
+    p.t += rawDt;
+    p.n++;
+    p.worst = Math.max(p.worst, rawDt);
+    if (p.t < 4) return;
+    const fps = p.n / p.t;
+    const stalled = p.worst > 0.5;
+    p.t = p.n = p.worst = 0;
+    if (stalled || fps >= 40) return;
+    const next = this.settings.quality === 'high' ? 'medium' : 'low';
+    this.applySettings({ ...this.settings, quality: next, autoQuality: true });
+    p.cooldown = 3;
+    this.toast(`Graphics set to ${next} for a smoother game`);
+  }
+
   private onResize() {
     this.renderer.resize(window.innerWidth, window.innerHeight);
     this.cam.setAspect(window.innerWidth / window.innerHeight);
@@ -477,11 +548,19 @@ class App {
 
   /** One frame of work (also driven directly by the dev testkit). */
   tick(now: number) {
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const rawDt = Math.max(0, (now - this.last) / 1000);
+    const dt = Math.min(0.1, rawDt);
     this.last = now;
     this.input.pollGamepad();
     this.handleActions();
     const aspect = window.innerWidth / window.innerHeight;
+
+    // on-screen driving controls only while actually driving
+    const m = this.match;
+    const driving = this.state === 'match' && !!m && !this.paused && (m.phase === 'countdown' || m.phase === 'run') && !m.player.wrecked && !this.screens.isOpen;
+    this.touch.setVisible(driving);
+    if (m) this.touch.setResetLabel(!!m.race);
+    if (this.state === 'match' || this.state === 'title') this.watchPerf(dt, rawDt);
 
     if ((this.state === 'match' || this.state === 'results') && this.match) {
       this.runMatch(dt);

@@ -27,6 +27,8 @@ export interface GarageState {
 export interface Settings {
   volume: number;
   quality: 'low' | 'medium' | 'high';
+  /** true until the player picks a graphics level: the game may then lower it if frames drop */
+  autoQuality?: boolean;
 }
 
 const el = (tag: string, cls: string, parent: HTMLElement, html = '') => {
@@ -92,7 +94,7 @@ export class Screens {
     el('div', 'logo', s, 'DEMOLITION<span>DERBY</span>');
     el('div', 'tagline', s, 'FIGURE 8 RACE · THE BOWL · TOTAL DESTRUCTION');
     const load = el('div', 'loading', s, '<div></div>');
-    const press = el('div', 'press', s, 'PRESS ENTER');
+    const press = el('div', 'press', s, document.body.classList.contains('touch') ? 'TAP TO START' : 'PRESS ENTER');
     press.style.display = 'none';
     s.addEventListener('click', () => {
       if (press.style.display !== 'none') onStart();
@@ -227,7 +229,7 @@ export class Screens {
     const go = el('button', 'go-btn', setup, 'TO THE STARTING GRID ›');
     go.dataset.go = '1';
     go.onclick = () => this.onGarageStart(this.garage);
-    el('div', 'garage-foot', s, '← → pick a car · ↑ ↓ paint · ENTER start');
+    el('div', 'garage-foot', s, document.body.classList.contains('touch') ? '' : '← → pick a car · ↑ ↓ paint · ENTER start');
     this.garageRefs = { lapsRow, laps, go, accents, stripes, mode, modeInfo, name, style, blurb, bars, swatches, source, skinRow, skinSeg, opp, num, diff };
     this.refreshGarage();
   }
@@ -376,7 +378,7 @@ export class Screens {
     for (const level of ['low', 'medium', 'high'] as const) {
       const b = el('button', level === settings.quality ? 'on' : '', seg, level.toUpperCase());
       b.onclick = () => {
-        settings = { ...settings, quality: level };
+        settings = { ...settings, quality: level, autoQuality: false };
         onSettings(settings);
         seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
       };

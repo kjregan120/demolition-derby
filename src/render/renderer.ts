@@ -26,6 +26,8 @@ export class Renderer {
   private renderPass: RenderPass;
   private bloom: UnrealBloomPass;
   quality: Quality = 'high';
+  /** Cap on drawn pixels (width × height × pixel ratio²); set lower on phones and tablets. */
+  maxPixels = Infinity;
   private w = 1;
   private h = 1;
 
@@ -60,7 +62,10 @@ export class Renderer {
     this.w = w;
     this.h = h;
     const dpr = window.devicePixelRatio || 1;
-    const pr = this.quality === 'high' ? Math.min(dpr, 2) : this.quality === 'medium' ? Math.min(dpr, 1.25) : 1;
+    let pr = this.quality === 'high' ? Math.min(dpr, 2) : this.quality === 'medium' ? Math.min(dpr, 1.25) : 1;
+    // big retina tablets: keep the pixel count in budget rather than drawing 5 million pixels a frame
+    const budget = this.maxPixels * (this.quality === 'high' ? 1 : this.quality === 'medium' ? 0.7 : 0.45);
+    if (w * h * pr * pr > budget) pr = Math.max(0.6, Math.sqrt(budget / (w * h)));
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h, false);
     this.composer.setPixelRatio(pr);

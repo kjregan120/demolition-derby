@@ -76,6 +76,8 @@ export class Hud {
   private lastFeedKey = '';
   private lastPopupKey = '';
   private camShownAt = -10;
+  /** Tappable prompts in the HUD (skip the intro, see results) on touch screens. */
+  onAction: (a: 'confirm' | 'reset') => void = () => {};
 
   constructor(parent: HTMLElement) {
     this.root = el('div', 'hud', parent);
@@ -119,6 +121,12 @@ export class Hud {
     this.center = el('div', 'hud-center', this.root);
     this.popups = el('div', 'hud-popups', this.root);
     this.banner = el('div', 'hud-banner', this.root);
+    this.root.addEventListener('pointerdown', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
+      if (!b) return;
+      e.preventDefault();
+      this.onAction(b.dataset.act as 'confirm' | 'reset');
+    });
     this.hint = el('div', 'hud-hint', this.root, 'W/S drive · A/D steer · SPACE handbrake · C camera · V look back · R flip · ESC pause');
   }
 
@@ -212,21 +220,29 @@ export class Hud {
     }
 
     // countdown / banners
+    const touch = document.body.classList.contains('touch');
+    const skip = touch ? '<button class="tap-btn" data-act="confirm">TAP TO SKIP</button>' : ' · ENTER to skip';
     let c = '';
     if (m.phase === 'intro')
       c = m.race
-        ? `<div class="intro-title">FIGURE 8</div><div class="intro-sub">${m.race.laps} laps · watch the crossing · ENTER to skip</div>`
+        ? `<div class="intro-title">FIGURE 8</div><div class="intro-sub">${m.race.laps} laps · watch the crossing${skip}</div>`
         : m.config.mode === 'total'
-          ? '<div class="intro-title">TOTAL DESTRUCTION</div><div class="intro-sub">Everyone is after you · survive · ENTER to skip</div>'
-          : '<div class="intro-title">THE BOWL</div><div class="intro-sub">Last car running wins · ENTER to skip</div>';
+          ? `<div class="intro-title">TOTAL DESTRUCTION</div><div class="intro-sub">Everyone is after you · survive${skip}</div>`
+          : `<div class="intro-title">THE BOWL</div><div class="intro-sub">Last car running wins${skip}</div>`;
     else if (m.phase === 'countdown') {
       const n = Math.ceil(3 - m.phaseTime);
       c = `<div class="count">${n > 0 ? n : 'GO!'}</div>`;
     } else if (m.phase === 'run' && m.clock < 1.0) c = '<div class="count go">GO!</div>';
     if (this.center.innerHTML !== c) this.center.innerHTML = c;
     let b = '';
-    if (m.phase === 'run' && p.wrecked) b = '<div class="wrecked">YOU\'RE WRECKED</div><div class="banner-sub">Spectating · ENTER for results</div>';
-    else if (m.race && m.phase === 'run' && m.race.of(p).wrongWay > 1.2) b = '<div class="wrecked">WRONG WAY</div><div class="banner-sub">Turn around · R puts you back on the track</div>';
+    if (m.phase === 'run' && p.wrecked)
+      b = touch
+        ? '<div class="wrecked">YOU\'RE WRECKED</div><div class="banner-sub">Spectating</div><button class="tap-btn" data-act="confirm">SEE RESULTS</button>'
+        : '<div class="wrecked">YOU\'RE WRECKED</div><div class="banner-sub">Spectating · ENTER for results</div>';
+    else if (m.race && m.phase === 'run' && m.race.of(p).wrongWay > 1.2)
+      b = touch
+        ? '<div class="wrecked">WRONG WAY</div><div class="banner-sub">Turn around</div><button class="tap-btn" data-act="reset">BACK ON TRACK</button>'
+        : '<div class="wrecked">WRONG WAY</div><div class="banner-sub">Turn around · R puts you back on the track</div>';
     if (this.banner.innerHTML !== b) this.banner.innerHTML = b;
 
     this.drawMap(m, viewCar);

@@ -1,4 +1,5 @@
 import { clamp } from './math';
+import type { TouchControls } from './touch';
 
 /** What any driver (keyboard, gamepad, AI, later a network peer) feeds a car every physics step. */
 export interface DriverInput {
@@ -40,8 +41,10 @@ export class Input {
   private gpPrev: boolean[] = [];
   lookBack = false;
   usingGamepad = false;
-  /** Called on the first real user gesture (audio unlock). */
-  onFirstGesture: (() => void) | null = null;
+  /** Called on every real user gesture (audio unlock; iOS only unlocks on some kinds of gesture, so it keeps trying). */
+  onGesture: (() => void) | null = null;
+  /** On-screen controls for phones and tablets, when present. */
+  touch: TouchControls | null = null;
 
   constructor(target: Window = window) {
     target.addEventListener('keydown', (e) => {
@@ -51,18 +54,31 @@ export class Input {
       for (const a of Object.keys(ACTION_KEYS) as Action[]) if (ACTION_KEYS[a].includes(e.code)) this.pressed.add(a);
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Backspace'].includes(e.code)) e.preventDefault();
       this.usingGamepad = false;
+      // a keyboard on a tablet takes over from the on-screen controls
+      if (this.touch?.active && !e.code.startsWith('Audio') && e.code !== '') this.touch.setActive(false);
     });
     target.addEventListener('keyup', (e) => this.down.delete(e.code));
     target.addEventListener('blur', () => this.down.clear());
-    target.addEventListener('pointerdown', () => this.gesture());
+    target.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' && this.touch && !this.touch.active) {
+        this.touch.setActive(true);
+        this.usingGamepad = false;
+      }
+      this.gesture();
+    });
+    // iOS Safari only lets sound start from touchend / click, not touchstart
+    target.addEventListener('touchend', () => this.gesture(), { passive: true });
+    target.addEventListener('click', () => this.gesture());
   }
 
   private gesture() {
-    if (this.onFirstGesture) {
-      const f = this.onFirstGesture;
-      this.onFirstGesture = null;
-      f();
-    }
+    this.onGesture?.();
+  }
+
+  /** Fire a one-shot action from on-screen buttons. */
+  press(a: Action) {
+    this.pressed.add(a);
+    this.gesture();
   }
 
   isDown(code: string) {
@@ -98,6 +114,7 @@ export class Input {
       if (now && !this.gpPrev[i]) {
         this.pressed.add(a);
         this.usingGamepad = true;
+        if (this.touch?.active) this.touch.setActive(false);
         this.gesture();
       }
       this.gpPrev[i] = now;
@@ -137,6 +154,7 @@ export class Input {
       const sAdj = Math.abs(sx) < dead ? 0 : (Math.sign(sx) * (Math.abs(sx) - dead)) / (1 - dead);
       if (rt > 0.05 || lt > 0.05 || Math.abs(sAdj) > 0 || p.buttons[GP.A]?.pressed) {
         this.usingGamepad = true;
+        if (this.touch?.active) this.touch.setActive(false);
       }
       if (this.usingGamepad) {
         throttle = Math.max(throttle, rt);
@@ -147,6 +165,16 @@ export class Input {
         horn = horn || !!p.buttons[GP.X]?.pressed;
         this.lookBack = this.lookBack || !!p.buttons[GP.B]?.pressed || !!p.buttons[GP.LB]?.pressed;
       }
+    }
+    const t = this.touch;
+    if (t?.active && !this.usingGamepad) {
+      const ts = t.state();
+      throttle = Math.max(throttle, ts.throttle);
+      brake = Math.max(brake, ts.brake);
+      if (ts.steer !== 0) steer = ts.steer;
+      handbrake = handbrake || ts.handbrake;
+      horn = horn || ts.horn;
+      this.lookBack = this.lookBack || ts.lookBack;
     }
     return { throttle, brake, steer: clamp(steer, -1, 1), handbrake, horn };
   }
