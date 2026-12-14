@@ -27,6 +27,7 @@ MAT_COLORS = {
     'Glass': (0.18, 0.26, 0.30), 'Headlight': (1.0, 0.97, 0.85), 'Taillight': (0.85, 0.04, 0.03),
     'Glow': (1.0, 0.55, 0.1), 'Tire': (0.025, 0.025, 0.025), 'Rim': (0.62, 0.62, 0.64),
     'Chrome': (0.85, 0.85, 0.85), 'Void': (0.0, 0.0, 0.0), 'Carbon': (0.05, 0.05, 0.06),
+    'Helmet': (0.92, 0.92, 0.9), 'Interior': (0.07, 0.07, 0.08),
 }
 EMISSIVE = {'Headlight', 'Taillight', 'Glow'}
 
@@ -84,6 +85,24 @@ class Part:
                @ Matrix.Diagonal((size[0], size[2], size[1], 1.0)))
         r = bmesh.ops.create_cube(self.bm, size=1.0, matrix=mtx)
         self._paint({f for v in r['verts'] for f in v.link_faces}, m)
+
+    def sphere(self, center, r, m, seg=16, squash=(1.0, 1.0, 1.0)):
+        """squash: scale along game x, y, z."""
+        mtx = Matrix.Translation(V(*center)) @ Matrix.Diagonal((squash[0], squash[2], squash[1], 1.0))
+        res = bmesh.ops.create_uvsphere(self.bm, u_segments=seg, v_segments=seg // 2, radius=r, matrix=mtx)
+        self._paint({f for v in res['verts'] for f in v.link_faces}, m)
+
+    def prism(self, outline, x0, x1, m):
+        """Extrude a closed (z, y) outline across x0..x1 (a side panel, a fender skirt)."""
+        a = [self.bm.verts.new(V(x0, y, z)) for z, y in outline]
+        b = [self.bm.verts.new(V(x1, y, z)) for z, y in outline]
+        n = len(outline)
+        i = self.slot(m)
+        for k in range(n):
+            j = (k + 1) % n
+            self.bm.faces.new((a[k], a[j], b[j], b[k])).material_index = i
+        self.bm.faces.new(a).material_index = i
+        self.bm.faces.new(list(reversed(b))).material_index = i
 
     def tube(self, p0, p1, r, m, seg=10, r1=None):
         a, b = V(*p0), V(*p1)
@@ -325,7 +344,7 @@ def render_previews(out_dir, car_id, views):
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_WORKBENCH'
     sc.display.shading.light = 'STUDIO'
-    sc.display.shading.color_type = 'MATERIAL'
+    sc.display.shading.color_type = 'TEXTURE'  # material colours, plus image textures on skins
     sc.display.shading.show_shadows = True
     sc.display.shading.show_cavity = True
     sc.render.resolution_x, sc.render.resolution_y = 1200, 800
@@ -350,4 +369,103 @@ def render_previews(out_dir, car_id, views):
         sc.render.filepath = os.path.join(out_dir, f'{car_id}-{name}.png')
         bpy.ops.render.render(write_still=True)
         out.append(sc.render.filepath)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------
+# Skins: image decals moulded onto the body. Each decal is its own object, Skin_<skin>_<n>, with a
+# textured material; the game shows a skin's decals only when the player picks that skin.
+# ---------------------------------------------------------------------------------------------------
+
+def decal_material(name, image_path):
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = bpy.data.materials.new(name)
+    try:
+        m.use_nodes = True
+    except Exception:
+        pass
+    nt = m.node_tree
+    bsdf = nt.nodes.get('Principled BSDF')
+    tex = nt.nodes.new('ShaderNodeTexImage')
+    tex.image = bpy.data.images.load(image_path, check_existing=True)
+    tex.interpolation = 'Linear'
+    nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+    nt.links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
+    bsdf.inputs['Roughness'].default_value = 0.4
+    for attr, val in (('surface_render_method', 'BLENDED'), ('blend_method', 'BLEND')):
+        try:
+            setattr(m, attr, val)
+        except Exception:
+            pass
+    return m
+
+
+def decal(name, body_ob, root, image_path, center, direction, right, width, height, cells=32, offset=0.004):
+    """Project an image onto the body. Game space: center is the decal's middle (a point near the surface),
+    direction points into the body, right is the image's left-to-right direction; width/height in metres.
+    Rays are cast from outside along direction; grid cells that miss the body or face away are dropped."""
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromObject(body_ob, bpy.context.evaluated_depsgraph_get())
+    c, d, r = V(*center), V(*direction).normalized(), V(*right).normalized()
+    u = (-d).cross(r).normalized()  # image up
+    r = u.cross(-d).normalized()
+    nx = cells
+    ny = max(2, round(cells * height / width))
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new('UVMap')
+    grid = {}
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            s, t = i / nx, j / ny
+            p = c + r * (s - 0.5) * width + u * (t - 0.5) * height
+            loc, nrm, _, _ = bvh.ray_cast(p - d * 1.5, d, 3.0)
+            if loc is None:
+                continue
+            if nrm.dot(-d) < 0:
+                nrm = -nrm
+            if nrm.dot(-d) < 0.25:
+                continue
+            grid[i, j] = (bm.verts.new(loc + nrm * offset), (s, t))
+    for j in range(ny):
+        for i in range(nx):
+            q = [grid.get(k) for k in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
+            if not all(q):
+                continue
+            f = bm.faces.new([v for v, _ in q])
+            for loop, (_, st) in zip(f.loops, q):
+                loop[uv].uv = st
+    bm.normal_update()
+    for f in bm.faces:
+        if f.normal.dot(-d) < 0:
+            f.normal_flip()
+    for f in bm.faces:
+        f.smooth = True
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(decal_material('Skin_' + os.path.splitext(os.path.basename(image_path))[0], image_path))
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = root
+    return ob
+
+
+def apply_skins(car_id, root, obs):
+    """Run every scripts/skins/<skin>.py whose CAR is this car. Returns the decal objects."""
+    import importlib
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'skins')
+    body = next(o for o in obs if o.name == 'Body')
+    out = []
+    for f in sorted(os.listdir(here)):
+        if not f.endswith('.py'):
+            continue
+        mod = importlib.import_module('skins.' + f[:-3])
+        if getattr(mod, 'CAR', None) != car_id:
+            continue
+        for n, spec in enumerate(mod.DECALS):
+            img = os.path.join(here, mod.ID, spec['image'])
+            out.append(decal(f'Skin_{mod.ID}_{n + 1}', body, root, img, spec['center'], spec['direction'],
+                             spec['right'], spec['width'], spec['height']))
     return out

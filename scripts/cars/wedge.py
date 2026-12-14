@@ -1,6 +1,6 @@
 """Wedge: a faceted wedge-profile sports car. One straight line from a sharp, low nose up to a flat
 kammback tail, a crease down each flank, a raked flat windscreen, a lift-off targa roof panel, rubber
-bumpers, a ducktail, slot headlights in the nose and a full-width tail-light bar. Original design for
+bumpers, a ducktail, slot headlights in the nose and twin square tail-light clusters. Original design for
 this game.
 
 Parts that tear off: targa roof, front and rear bumpers, ducktail, mirrors.
@@ -116,9 +116,11 @@ def build(root):
         p = K.Part(f'Light_F{i + 1}')
         p.box((side * 0.42, 0.43, 2.205), (0.40, 0.06, 0.02), 'Headlight')
         obs.append(K.to_object(p, root))
-    p = K.Part('Light_R1')
-    p.box((0, 0.80, -2.205), (1.52, 0.07, 0.02), 'Taillight')
-    obs.append(K.to_object(p, root))
+    for i, side in enumerate((1, -1)):  # twin square clusters, three lamps each
+        p = K.Part(f'Light_R{i + 1}')
+        for x in (0.40, 0.56, 0.72):
+            p.box((side * x, 0.78, -2.205), (0.13, 0.13, 0.02), 'Taillight')
+        obs.append(K.to_object(p, root))
 
     roof = K.Part('Loose_TargaRoof')
     roof.box((0, 1.155, 0.05), (1.10, 0.03, 0.72), 'Paint')

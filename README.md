@@ -4,7 +4,7 @@ A demolition derby for the browser. Race a dusk figure 8 whose straights cross i
 last car running in the floodlit Bowl. Cars dent where they're hit, glass cracks, wings tear off, and
 radiators steam, smoke and burn.
 
-> **Status: 3 of 5 cars built (rally truck, hypercar, wedge).** The original car models were not open source and have
+> **Status: 4 of 5 cars built (rally truck, hypercar, wedge, endurance).** The original car models were not open source and have
 > been removed. Cars not built yet use the built-in placeholder
 > (`placeholderTemplate()` in `src/car/carAsset.ts`). New cars go in `public/models/cars/`
 > and must follow [`ASSETS.md`](ASSETS.md).
@@ -79,6 +79,7 @@ clock says whether it's on. The sound pauses while the tab is hidden.
 | `BRIEF.md` | Research on the original game and the design of this one. |
 | `ASSETS.md` | What the game expects from a car model. |
 | `scripts/build_car.py`, `scripts/carkit.py`, `scripts/cars/` | The car build: one design script per car, run in Blender (see `ASSETS.md`). |
+| `scripts/skins/`, `dev/skin-art.html` | Sponsor skins: decal sets modelled onto a car (the Zero Sparse skin on the endurance car), and the page that draws their artwork. |
 | `scripts/blender.sh` | Runs Blender 5.2 in the background for car build scripts. |
 | `scripts/pages.mjs`, `scripts/publish-pages.mjs` | GitHub Pages build and publish (`npm run publish:pages`). |
 

@@ -37,6 +37,8 @@ export interface CarOptions {
   accent: string;
   stripe: Livery['stripe'];
   stripeColor: string;
+  /** sponsor skin id: shows the model's Skin_<id>_* decals */
+  skin?: string;
   number: number;
   helmet: string;
   isPlayer: boolean;
@@ -234,14 +236,17 @@ export class Car {
       }
     };
     for (const pt of this.template.parts) {
+      const isSkin = pt.name.startsWith('Skin_');
+      if (isSkin && !pt.name.startsWith(`Skin_${opts.skin}_`)) continue;
       const geo = pt.geometry.clone();
-      const mats = pt.materialNames.map((n) => matFor(n, pt.name));
+      const mats = isSkin ? [skinMaterial(pt.map)] : pt.materialNames.map((n) => matFor(n, pt.name));
       const mesh = new THREE.Mesh(geo, mats.length === 1 ? mats[0] : mats);
       mesh.name = pt.name;
       const isGlass = pt.name.startsWith('Glass_');
-      mesh.castShadow = !isGlass && !pt.name.startsWith('Number') && pt.name !== 'Interior' && pt.name !== 'Engine';
+      mesh.castShadow = !isGlass && !isSkin && !pt.name.startsWith('Number') && pt.name !== 'Interior' && pt.name !== 'Engine';
       mesh.receiveShadow = !isGlass;
       if (isGlass) mesh.renderOrder = 2;
+      if (isSkin) mesh.renderOrder = 1;
       this.root.add(mesh);
       this.parts.set(pt.name, mesh);
       const [maxD, stiff] = DEFORM[pt.name] ?? (isGlass ? [0.3, 0.9] : pt.name.startsWith('Light_') ? [0.3, 0.9] : [0.45, 1]);
@@ -877,4 +882,20 @@ function crazedGlass() {
     side: THREE.DoubleSide,
     name: 'GlassCrazed',
   }));
+}
+
+/** A sponsor decal: the model's own image, drawn over the paint (it dents with the body like the numbers do). */
+function skinMaterial(map: THREE.Texture | undefined): THREE.Material {
+  return new THREE.MeshStandardMaterial({
+    name: 'Skin',
+    map: map ?? null,
+    transparent: true,
+    alphaTest: 0.04,
+    depthWrite: false,
+    roughness: 0.42,
+    metalness: 0.1,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
 }

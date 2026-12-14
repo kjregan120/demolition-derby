@@ -214,6 +214,29 @@ export interface LiveryChoice {
   accent: string;
   stripe: StripeStyle;
   stripeColor: string;
+  /** a sponsor skin from SKINS (decals modelled as Skin_<id>_* parts), if any */
+  skin?: string;
+}
+
+/** Sponsor skins: decal sets modelled into one car (scripts/skins/<id>.py), with the paint job they come with. */
+export interface SkinSpec {
+  id: string;
+  car: string;
+  name: string;
+  color: string;
+  accent: string;
+  stripe: StripeStyle;
+}
+
+export const SKINS: SkinSpec[] = [
+  // Zero Sparse (zerosparse.com): navy with the Night palette's blue
+  { id: 'zerosparse', car: 'endurance', name: 'Zero Sparse', color: '#0f2450', accent: '#4d9fff', stripe: 'none' },
+];
+
+export const skinsFor = (carId: string) => SKINS.filter((s) => s.car === carId);
+
+export function skinLivery(s: SkinSpec): LiveryChoice {
+  return { color: s.color, accent: s.accent, stripe: s.stripe, stripeColor: stripeColorFor(s.color, s.accent, s.stripe), skin: s.id };
 }
 
 const luminance = (hex: string) => {

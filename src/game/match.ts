@@ -6,7 +6,7 @@ import { RaceController, formatLap, type RaceState } from './race';
 import { RaceDriver } from '../ai/racer';
 import { Car, type CarHost, type SoundHooks } from '../car/car';
 import type { CarTemplate } from '../car/carAsset';
-import { ACCENTS, CAR_SPECS, PAINTS, STRIPES, stripeColorFor, type LiveryChoice } from '../car/specs';
+import { ACCENTS, CAR_SPECS, PAINTS, STRIPES, skinLivery, skinsFor, stripeColorFor, type LiveryChoice } from '../car/specs';
 import { AIDriver, AI_DRIVERS, type Difficulty } from '../ai/driver';
 import { Effects } from '../fx/particles';
 import { Skidmarks } from '../fx/skidmarks';
@@ -183,6 +183,9 @@ export class Match {
         const accent = ACCENTS[Math.floor(this.rand() * ACCENTS.length)];
         const stripe = STRIPES[Math.floor(this.rand() * STRIPES.length)];
         livery = { color, accent, stripe, stripeColor: stripeColorFor(color, accent, stripe) };
+        // every other AI car of a model that has sponsor skins wears one (no extra random draw)
+        const skins = skinsFor(specId);
+        if (!isPlayer && skins.length && i % 2 === 1) livery = skinLivery(skins[(i >> 1) % skins.length]);
       }
       const car = new Car(
         host,
@@ -193,6 +196,7 @@ export class Match {
           accent: livery.accent,
           stripe: livery.stripe,
           stripeColor: livery.stripeColor,
+          skin: livery.skin,
           number: num,
           helmet: HELMETS[Math.floor(this.rand() * HELMETS.length)],
           isPlayer,

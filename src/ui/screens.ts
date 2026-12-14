@@ -1,4 +1,4 @@
-import { ACCENTS, CAR_SPECS, PAINTS, STRIPES, defaultLivery, stripeColorFor, type LiveryChoice } from '../car/specs';
+import { ACCENTS, CAR_SPECS, PAINTS, STRIPES, defaultLivery, skinLivery, skinsFor, stripeColorFor, type LiveryChoice } from '../car/specs';
 import { DIFFICULTIES } from '../ai/driver';
 import type { Match } from '../game/match';
 import { escapeHtml } from './hud';
@@ -46,7 +46,7 @@ export class Screens {
   private menuSel = 0;
   private menuButtons: HTMLElement[] = [];
   garage: GarageState = { event: EVENTS[0].id, laps: 10, carIndex: 0, liveries: {}, number: 7, opponents: 7, difficulty: 1 };
-  private garageRefs: { modeInfo?: HTMLElement; lapsRow?: HTMLElement; laps?: HTMLElement[]; go?: HTMLElement; accents?: HTMLElement[]; stripes?: HTMLElement[]; mode?: HTMLElement[]; name?: HTMLElement; style?: HTMLElement; blurb?: HTMLElement; bars?: HTMLElement[]; swatches?: HTMLElement[]; source?: HTMLElement; opp?: HTMLElement; num?: HTMLInputElement; diff?: HTMLElement[] } = {};
+  private garageRefs: { modeInfo?: HTMLElement; lapsRow?: HTMLElement; laps?: HTMLElement[]; go?: HTMLElement; accents?: HTMLElement[]; stripes?: HTMLElement[]; mode?: HTMLElement[]; name?: HTMLElement; style?: HTMLElement; blurb?: HTMLElement; bars?: HTMLElement[]; swatches?: HTMLElement[]; source?: HTMLElement; skinRow?: HTMLElement; skinSeg?: HTMLElement; opp?: HTMLElement; num?: HTMLInputElement; diff?: HTMLElement[] } = {};
   onGarageChange: (s: GarageState) => void = () => {};
   onGarageStart: (s: GarageState) => void = () => {};
   sourceOf: (id: string) => string = () => '';
@@ -184,6 +184,10 @@ export class Screens {
       b.onclick = () => this.setLivery({ stripe: st });
       return b;
     });
+    // sponsor skins, for the cars that have them (buttons are rebuilt per car in refreshGarage)
+    const skinRow = el('div', '', setup);
+    el('div', 'field-label', skinRow, 'SKIN');
+    const skinSeg = el('div', 'seg mode', skinRow);
     const numWrap = el('div', '', setup);
     el('div', 'field-label', numWrap, 'DOOR NUMBER');
     const num = el('input', 'num-input', numWrap) as HTMLInputElement;
@@ -224,7 +228,7 @@ export class Screens {
     go.dataset.go = '1';
     go.onclick = () => this.onGarageStart(this.garage);
     el('div', 'garage-foot', s, '← → pick a car · ↑ ↓ paint · ENTER start');
-    this.garageRefs = { lapsRow, laps, go, accents, stripes, mode, modeInfo, name, style, blurb, bars, swatches, source, opp, num, diff };
+    this.garageRefs = { lapsRow, laps, go, accents, stripes, mode, modeInfo, name, style, blurb, bars, swatches, source, skinRow, skinSeg, opp, num, diff };
     this.refreshGarage();
   }
 
@@ -264,6 +268,15 @@ export class Screens {
     r.swatches!.forEach((s, i) => s.classList.toggle('on', PAINTS[i] === lv.color));
     r.accents!.forEach((s, i) => s.classList.toggle('on', ACCENTS[i] === lv.accent));
     r.stripes!.forEach((b, i) => b.classList.toggle('on', STRIPES[i] === lv.stripe));
+    const skins = skinsFor(spec.id);
+    r.skinRow!.style.display = skins.length ? '' : 'none';
+    r.skinSeg!.textContent = '';
+    for (const sk of [null, ...skins]) {
+      const b = el('button', '', r.skinSeg!, sk ? sk.name.toUpperCase() : 'NONE');
+      b.classList.toggle('on', (sk?.id ?? undefined) === lv.skin);
+      // a skin comes with its paint job; NONE keeps the current colours
+      b.onclick = () => (sk ? this.setLivery(skinLivery(sk)) : this.setLivery({ skin: undefined }));
+    }
     r.opp!.textContent = String(this.garage.opponents);
     r.num!.value = String(this.garage.number);
     r.diff!.forEach((b, i) => b.classList.toggle('on', i === this.garage.difficulty));

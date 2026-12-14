@@ -30,6 +30,7 @@ def main():
         K.reset()
         root = K.make_root(car_id)
         obs, wheels = design.build(root)
+        obs += K.apply_skins(car_id, root, obs)  # decals from scripts/skins/*.py for this car
         path, entry = K.export(car_id, root, os.path.join(REPO, 'public', 'models', 'cars'), wheels)
         os.makedirs(os.path.join(REPO, 'blend'), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(REPO, 'blend', f'car-{car_id}.blend'))

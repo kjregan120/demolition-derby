@@ -9,6 +9,8 @@ export interface PartTemplate {
   geometry: THREE.BufferGeometry; // car space
   materialNames: string[]; // one per geometry group
   box: THREE.Box3;
+  /** Skin_* decals keep their image from the model */
+  map?: THREE.Texture;
 }
 
 export interface WheelTemplate {
@@ -143,7 +145,13 @@ async function loadGlbTemplate(spec: CarSpec, url: string): Promise<CarTemplate>
     if (!geos.length) continue;
     const { geometry, materialNames } = mergeWithGroups(geos, mats);
     geometry.computeBoundingBox();
-    parts.push({ name, geometry, materialNames, box: geometry.boundingBox!.clone() });
+    let map: THREE.Texture | undefined;
+    if (name.startsWith('Skin_'))
+      child.traverse((o) => {
+        const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (!map && mat?.map) map = mat.map;
+      });
+    parts.push({ name, geometry, materialNames, box: geometry.boundingBox!.clone(), map });
   }
   if (wheels.length !== 4) throw new Error(`${spec.id}: expected 4 wheels, found ${wheels.length}`);
   const body = parts.find((p) => p.name === 'Body');

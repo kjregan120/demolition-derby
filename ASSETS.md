@@ -28,7 +28,8 @@ the GLB by hand. Designs are written in game space: x = the car's left, y = up, 
 | `rally` | Built: desert truck, 22.8k triangles; tears off bull bar, snorkel, roof rack, spare, mirrors, mudflaps |
 | `hypercar` | Built: low mid-engine car with teardrop canopy, side intakes with accent lines, 18k triangles; tears off splitter, canards, mirrors, rear wing |
 | `wedge` | Built: faceted wedge with kammback tail, flank crease, lift-off targa roof, 13.4k triangles; tears off targa roof, bumpers, ducktail, mirrors |
-| `endurance`, `streamliner` | Placeholder |
+| `endurance` | Built: open-cockpit prototype with tall fender pods, driver in a helmet behind a wraparound screen, rear wheel spats, stacked round lamps, 18.1k triangles (plus 5k for the Zero Sparse skin); tears off rear wing, roll hoop, spats, dive planes, mirrors |
+| `streamliner` | Placeholder |
 
 **Originality:** new cars must be our own designs. Don't base them on, trace or measure the removed
 models, or on real makes and models.
@@ -61,3 +62,28 @@ an empty called `Car_<id>`.
 Colours are not baked into the model. Each car has a default livery in `src/car/specs.ts` (paint,
 neon accent, stripe style), and the garage lets the player change all three per car. AI cars get random
 liveries.
+
+## Skins
+
+A skin is a set of image decals (logos, lettering) modelled onto one car. The paint job stays the game's;
+the decals sit 4 mm above the body and dent with it.
+
+- In the model each decal is its own part, `Skin_<skin>_<n>`, with UVs and a material whose base colour
+  is a PNG with transparency (embedded in the GLB). The game keeps that image instead of replacing the
+  material by name.
+- The game shows a skin's parts only on cars whose livery has `skin: '<skin>'`; otherwise they are not
+  created. Skins are listed in `SKINS` in `src/car/specs.ts`, each with the car it belongs to and the
+  paint job it comes with. The garage shows a SKIN row for cars that have one, and every other AI car of
+  that model wears it.
+- To make one: draw the artwork (`dev/skin-art.html` draws the Zero Sparse set from the brand fonts and
+  colours; open it on the dev server with `?save=1` and copy `.shots/skin/*.png` to
+  `scripts/skins/<skin>/`), then list the decals in `scripts/skins/<skin>.py` (`CAR`, and for each decal
+  the image, a centre point, the projection direction, the image's left-to-right direction and its size
+  in metres, all in game space) and rebuild the car. `carkit.decal()` casts a grid of rays onto the
+  finished body, so the decal follows its shape; cells that miss or face away are dropped.
+- Keep decals off the door sides and the middle of the hood, where the game projects the car number,
+  and off `Loose_*` parts, which can tear off.
+
+| Skin | Car | Decals |
+|---|---|---|
+| `zerosparse` | `endurance` | ZS mark and ZERO SPARSE word mark on the rear deck, zerosparse.com along both rear pods, the ZS mark on both front pods, ARCADE & CODING across the nose; navy paint with the Zero Sparse blue accent. The Zero Sparse name and logo are Zero Sparse's marks and are not covered by the game's license. |

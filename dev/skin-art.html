@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Skin art: Zero Sparse</title>
+    <!-- Zero Sparse brand fonts (both under the SIL Open Font License) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      body { background: #1b2433; color: #dce8f5; font: 14px 'IBM Plex Mono', monospace; padding: 16px; }
+      canvas { display: block; margin: 0 0 14px; background: repeating-conic-gradient(#2a3446 0 25%, #222b3a 0 50%) 0 0 / 24px 24px; max-width: 100%; }
+    </style>
+  </head>
+  <body>
+    <p>Draws the Zero Sparse skin decals and, with <code>?save=1</code>, saves them to <code>.shots/skin/</code> (dev server only).
+       Copy them to <code>scripts/skins/zerosparse/</code>, then rebuild the car.</p>
+    <div id="out"></div>
+    <script type="module" src="./skin-art.ts"></script>
+  </body>
+</html>
