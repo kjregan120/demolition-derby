@@ -26,7 +26,8 @@ the GLB by hand. Designs are written in game space: x = the car's left, y = up, 
 | Car | Status |
 |---|---|
 | `rally` | Built: desert truck, 22.8k triangles; tears off bull bar, snorkel, roof rack, spare, mirrors, mudflaps |
-| `hypercar`, `wedge`, `endurance`, `streamliner` | Placeholder |
+| `hypercar` | Built: low mid-engine car with teardrop canopy, side intakes with accent lines, 16k triangles; tears off splitter, canards, mirrors, rear wing |
+| `wedge`, `endurance`, `streamliner` | Placeholder |
 
 **Originality:** new cars must be our own designs. Don't base them on, trace or measure the removed
 models, or on real makes and models.

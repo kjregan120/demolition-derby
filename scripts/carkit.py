@@ -78,8 +78,10 @@ class Part:
             f.material_index = i
 
     # ---- primitives (all positions in game space) ----
-    def box(self, center, size, m):
-        mtx = Matrix.Translation(V(*center)) @ Matrix.Diagonal((size[0], size[2], size[1], 1.0))
+    def box(self, center, size, m, tilt=0.0):
+        """tilt: degrees about the car's x axis; positive tips the front edge down (to sit on a sloped nose)."""
+        mtx = (Matrix.Translation(V(*center)) @ Matrix.Rotation(math.radians(tilt), 4, 'X')
+               @ Matrix.Diagonal((size[0], size[2], size[1], 1.0)))
         r = bmesh.ops.create_cube(self.bm, size=1.0, matrix=mtx)
         self._paint({f for v in r['verts'] for f in v.link_faces}, m)
 
@@ -169,6 +171,45 @@ def glass_from_faces(name, faces, offset=0.012, inset=0.05):
         if f.normal.dot(normal) < 0:
             f.normal_flip()
     return g
+
+
+def boolean_cut(part, cutters, cut_mat='Underbody'):
+    """Cut cylinders out of a closed part (wheel arches). cutters: [(p0, p1, radius)] in game space.
+    The new faces (the wheel wells) get cut_mat. Face references into part.bm are invalid afterwards."""
+    bmesh.ops.recalc_face_normals(part.bm, faces=part.bm.faces[:])
+    me = bpy.data.meshes.new('_cut_src')
+    part.bm.to_mesh(me)
+    for m in part.mats:
+        me.materials.append(material(m))
+    ob = bpy.data.objects.new('_cut_src', me)
+    cutter = Part('_cutter')
+    for p0, p1, r in cutters:
+        cutter.tube(p0, p1, r, cut_mat, seg=40)
+    cme = bpy.data.meshes.new('_cutter')
+    cutter.bm.to_mesh(cme)
+    cutter.bm.free()
+    cme.materials.append(material(cut_mat))
+    cob = bpy.data.objects.new('_cutter', cme)
+    for o in (ob, cob):
+        bpy.context.scene.collection.objects.link(o)
+    cob.hide_render = True
+    mod = ob.modifiers.new('arches', 'BOOLEAN')
+    mod.operation = 'DIFFERENCE'
+    mod.solver = 'EXACT'
+    mod.object = cob
+    mod.material_mode = 'TRANSFER'
+    bpy.context.view_layer.update()
+    ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    res = bpy.data.meshes.new_from_object(ev)
+    bm = bmesh.new()
+    bm.from_mesh(res)
+    part.bm.free()
+    part.bm = bm
+    part.mats = [m.name for m in res.materials]
+    for o in (ob, cob):
+        bpy.data.objects.remove(o)
+    for m in (me, cme, res):
+        bpy.data.meshes.remove(m)
 
 
 def densify(bm, max_len):

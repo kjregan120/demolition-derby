@@ -38,5 +38,41 @@
    "Wheel_RL",
    "Wheel_RR"
   ]
+ },
+ {
+  "id": "hypercar",
+  "file": "hypercar.glb",
+  "length": 4.76,
+  "width": 2.08,
+  "height": 1.23,
+  "wheelbase": 2.75,
+  "trackFront": 1.7,
+  "trackRear": 1.72,
+  "wheelRadiusFront": 0.34,
+  "wheelRadiusRear": 0.36,
+  "triangles": 15678,
+  "parts": [
+   "Body",
+   "Glass_Front",
+   "Glass_L",
+   "Glass_R",
+   "Glass_Rear",
+   "Glow_1",
+   "Glow_2",
+   "Light_F1",
+   "Light_F2",
+   "Light_R1",
+   "Light_R2",
+   "Loose_CanardL",
+   "Loose_CanardR",
+   "Loose_MirrorL",
+   "Loose_MirrorR",
+   "Loose_Splitter",
+   "Loose_Wing",
+   "Wheel_FL",
+   "Wheel_FR",
+   "Wheel_RL",
+   "Wheel_RR"
+  ]
  }
 ]
