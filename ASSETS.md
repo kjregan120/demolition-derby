@@ -1,0 +1,42 @@
+# Car assets
+
+There are no car models in the repository yet: the original ones were not open source and were removed.
+Until new ones are added, every car falls back to the placeholder built in code
+(`placeholderTemplate()` in `game/src/car/carAsset.ts`).
+
+A car is one `game/public/models/cars/<id>.glb` per id in `game/src/car/specs.ts`, plus an entry in
+`game/public/models/cars/cars.json` (`[{ "id": ..., "file": "<id>.glb", ... }]`). A car that is missing
+from `cars.json`, or whose GLB fails to load, uses the placeholder. Put a `LICENSE.md` in that folder that
+says who owns the models and under what terms.
+
+**Originality:** new cars must be our own designs. Don't base them on, trace or measure the removed
+models, or on real makes and models.
+
+## What the game expects
+
+Units are metres. In Blender the nose points at −Y; in the GLB (Y-up) it points at **+Z**, and the car's
+**left is +X**. The origin is on the ground, halfway between the axles. All parts are direct children of
+an empty called `Car_<id>`.
+
+| Object | What it is |
+|---|---|
+| `Body` | Everything that isn't listed below. It dents, and its vertices also shape the physics hull. |
+| `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` | A whole wheel each. Origin at the wheel centre, axle along X, no rotation. |
+| `Glass_Front`, `Glass_Rear`, `Glass_L`, `Glass_R`... | Glass. It cracks, then crazes into milky safety glass (none of these cars has an interior behind it). |
+| `Light_F1..n`, `Light_R1..n` | Headlights and tail lights. They go dark when hit. |
+| `Glow_1..n` | Neon accent strips in the car's accent colour (for example a light line along the body). |
+| `Loose_*` | Parts that tear off and fall into the arena as debris. |
+| `Number_*` (optional) | Number panels. If there are none, the game projects door and hood numbers onto `Body`. |
+
+**Materials** are matched by name and replaced by the game's own:
+`Paint` (the livery colour, stripes, scratches, rust and mud), `Trim`, `Carbon`, `Metal`, `Void`, `Glass`,
+`Headlight`, `Taillight`, `Glow` (the accent colour, also usable on wheel rings), `Rim`, `Tire`.
+
+**Denting:** the game moves vertices near each hit, so `Body` needs evenly spread vertices. Split long edges so there is a vertex at least every 20 cm. Budget: about 15k body triangles before densifying, and up to about
+60k for the whole car.
+
+## Liveries
+
+Colours are not baked into the model. Each car has a default livery in `game/src/car/specs.ts` (paint,
+neon accent, stripe style), and the garage lets the player change all three per car. AI cars get random
+liveries.
